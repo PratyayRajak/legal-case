@@ -138,7 +138,7 @@ class JobRunner:
             state = await self.classify_node.run(state)
 
             # 5. Chunking & Indexing (60%)
-            job.current_step = "Building structure-aware chunks and hybrid search index"
+            job.current_step = "Indexing document chunks"
             job.progress = 60
             state = await self.chunk_node.run(state)
 
@@ -158,7 +158,7 @@ class JobRunner:
             state = await self.conflict_node.run(state)
 
             # 9. Rules Evaluation (95%)
-            job.current_step = "Evaluating procedural rules against canonical fields"
+            job.current_step = "Checking reviewed rules against canonical fields"
             job.progress = 95
             state = await self.rules_node.run(state)
             state = await self.confidence_node.run(state)

@@ -30,9 +30,12 @@ class TestILTUREval:
 
         results = adapter.evaluate_extractor_on_iltur(MockExtractor())
         assert results["total_benchmark_samples"] >= 2
-        assert results["entity_accuracy"] >= 80.0
-        assert results["hallucination_rate"] <= 5.0
-        assert results["benchmark_passed"] == 1.0
+        assert results["source"] == "synthetic"
+        # Returning role names instead of the actual parties must fail.
+        assert results["tp"] == 0
+        assert results["fp"] == 4
+        assert results["fn"] == 4
+        assert results["f1"] == 0
 
 
 class TestBriefExport:

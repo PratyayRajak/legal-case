@@ -5,13 +5,16 @@ Always sliced by:
 - Scan quality: 'digital', 'good', 'poor'
 - Case type: 'revenue', etc.
 """
+
 from __future__ import annotations
 
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
 from eval.normalize import fuzzy_name_match
+from pipeline.extractor import verify_citation_in_page
 
 
 @dataclass
@@ -30,6 +33,7 @@ class FieldEvalResult:
     citation_valid: bool
     confidence: float
     needs_review: bool
+    evidence_match: bool | None = None
 
 
 @dataclass
@@ -63,6 +67,7 @@ class EvaluationReport:
     rule_metrics: dict[str, dict[str, float]]
     failures: list[dict[str, Any]]
     metadata: dict[str, str] = field(default_factory=dict)
+    counts: dict[str, int] = field(default_factory=dict)
 
 
 def evaluate_field(
@@ -84,24 +89,17 @@ def evaluate_field(
     # Hallucination: model found something where none exists
     is_hallucination = pred_found and not exp_found
 
-    # Citation validation: citation must exist on predicted page and snippet must be in OCR text
-    citation_valid = True
-    if pred_found:
-        citations = predicted.get("citations", [])
-        if not citations:
-            citation_valid = False
-        elif ocr_text_by_page:
-            for cite in citations:
-                page = cite.get("page")
-                snippet = cite.get("snippet", "")
-                page_text = ocr_text_by_page.get(page, "")
-                if snippet:
-                    import unicodedata
-                    norm_snippet = " ".join(unicodedata.normalize("NFKC", snippet).split())
-                    norm_page = " ".join(unicodedata.normalize("NFKC", page_text).split())
-                    if norm_snippet not in norm_page:
-                        citation_valid = False
-                        break
+    citations = predicted.get("citations", [])
+    citation_valid = not pred_found or bool(
+        citations
+        and ocr_text_by_page
+        and all(
+            verify_citation_in_page(
+                cite.get("snippet", ""), ocr_text_by_page.get(cite.get("page"), "")
+            )
+            for cite in citations
+        )
+    )
 
     # Accuracy check
     if not exp_found and not pred_found:
@@ -121,9 +119,14 @@ def evaluate_field(
         elif isinstance(exp_val, list) and isinstance(pred_val, list):
             is_match = _compare_lists(exp_val, pred_val, field_name)
         else:
-            is_match = str(exp_val).strip().lower() == str(pred_val).strip().lower()
+            is_match = _plain_text(exp_val) == _plain_text(pred_val)
 
     return is_match, is_hallucination, citation_valid
+
+
+def _plain_text(value: Any) -> str:
+    """Ignore formatting differences such as PDF non-breaking spaces."""
+    return " ".join(unicodedata.normalize("NFKC", str(value)).casefold().split())
 
 
 def _compare_names(exp_val: Any, pred_val: Any) -> bool:
@@ -132,21 +135,26 @@ def _compare_names(exp_val: Any, pred_val: Any) -> bool:
     if isinstance(exp_val, list) and isinstance(pred_val, list):
         if len(exp_val) != len(pred_val):
             return False
-        # Each expected name should match at least one predicted name
+        remaining = list(pred_val)
         for exp in exp_val:
             exp_str = exp.get("original", "") if isinstance(exp, dict) else str(exp)
-            matched = any(
-                fuzzy_name_match(exp_str, p.get("original", "") if isinstance(p, dict) else str(p))
-                for p in pred_val
-            )
-            if not matched:
+            for i, p in enumerate(remaining):
+                name = p.get("original", "") if isinstance(p, dict) else str(p)
+                if exp_str and name and fuzzy_name_match(exp_str, name):
+                    remaining.pop(i)
+                    break
+            else:
                 return False
-        return True
+        return bool(exp_val)
     return False
 
 
 def _compare_dicts(d1: dict[str, Any], d2: dict[str, Any]) -> bool:
-    return all(not (k in d2 and str(d2[k]).lower() != str(v).lower()) for k, v in d1.items())
+    # Raw surface forms can differ while the canonical values agree.
+    keys = set(d1) - {"original_string"}
+    return bool(keys) and all(
+        k in d2 and str(d2[k]).casefold() == str(d1[k]).casefold() for k in keys
+    )
 
 
 def _compare_lists(l1: list[Any], l2: list[Any], field_name: str) -> bool:
@@ -192,7 +200,7 @@ def compute_metrics(
         cl_matches = sum(1 for r in cross_lang_results if r.consistent)
         cl_consistency = cl_matches / len(cross_lang_results)
     else:
-        cl_consistency = 1.0
+        cl_consistency = 0.0
 
     # Slices by language
     by_lang: dict[str, dict[str, float]] = {}
@@ -206,7 +214,7 @@ def compute_metrics(
         hal = sum(1 for x in items if x.is_hallucination)
         by_lang[lang] = {
             "accuracy": cor / max(1, tot),
-            "hallucination_rate": hal / max(1, tot),
+            "false_present_per_field": hal / max(1, tot),
             "count": float(tot),
         }
 
@@ -234,7 +242,7 @@ def compute_metrics(
         tot = len(rule_items)
         cor = sum(1 for x in rule_items if x.is_match)
         rule_metrics[rid] = {
-            "precision": cor / max(1, tot),
+            "accuracy": cor / max(1, tot),
             "total_evals": float(tot),
         }
 
@@ -246,12 +254,13 @@ def compute_metrics(
             "language": r.language,
             "expected": r.expected_value,
             "predicted": r.predicted_value,
-            "is_hallucination": r.is_hallucination,
+            "false_present": r.is_hallucination,
             "citation_valid": r.citation_valid,
-            "confidence": r.confidence,
+            "evidence_match": r.evidence_match,
+            "needs_review": r.needs_review,
         }
         for r in field_results
-        if not r.is_match or not r.citation_valid
+        if not r.is_match or not r.citation_valid or r.evidence_match is False
     ]
 
     return EvaluationReport(
@@ -264,5 +273,17 @@ def compute_metrics(
         by_scan_quality=by_quality,
         rule_metrics=rule_metrics,
         failures=failures,
+        counts={
+            "fields": total_fields,
+            "correct": correct_fields,
+            "predictions": len(cited_fields),
+            "false_present": hallucinations,
+            "verbatim": valid_citations,
+            "evidence_scored": sum(r.evidence_match is not None for r in field_results),
+            "evidence_matched": sum(r.evidence_match is True for r in field_results),
+            "paired_fields": len(cross_lang_results),
+            "rule_checks": len(rule_results),
+            "paired_matches": sum(r.consistent for r in cross_lang_results),
+        },
         metadata=metadata or {},
     )

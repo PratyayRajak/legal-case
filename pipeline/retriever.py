@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 from glossary.loader import GlossaryLoader
 from pipeline.chunker import Chunk
-from pipeline.interfaces.embedder import Embedder, StubEmbedder
+from pipeline.interfaces.embedder import Embedder
 
 # Regex for Devanagari and Latin words
 _TOKEN_REGEX = re.compile(r"[\u0900-\u097F]+|[a-zA-Z0-9]+", re.UNICODE)
@@ -135,7 +135,7 @@ class HybridRetriever:
         glossary: GlossaryLoader | None = None,
         rrf_k: int = 60,
     ) -> None:
-        self.embedder = embedder or StubEmbedder()
+        self.embedder = embedder
         self.glossary = glossary or GlossaryLoader()
         self.rrf_k = rrf_k
         self.bm25 = BM25Index()
@@ -149,8 +149,10 @@ class HybridRetriever:
 
         # Embed all chunks
         texts = [c.text for c in chunks]
-        if texts:
+        if texts and self.embedder:
             self.chunk_embeddings = await self.embedder.embed(texts)
+            if len(self.chunk_embeddings) != len(texts):
+                raise ValueError("Expected one embedding per chunk")
         else:
             self.chunk_embeddings = []
 
@@ -171,7 +173,7 @@ class HybridRetriever:
         bm25_scores: dict[int, float] = {idx: score for idx, score in bm25_hits}
 
         # 2. Dense Vector search
-        query_vectors = await self.embedder.embed([query])
+        query_vectors = await self.embedder.embed([query]) if self.embedder else []
         dense_ranks: dict[int, int] = {}
         dense_scores: dict[int, float] = {}
 
@@ -191,9 +193,9 @@ class HybridRetriever:
 
         # 3. Reciprocal Rank Fusion (RRF)
         all_candidate_indices = set(bm25_ranks.keys()) | set(dense_ranks.keys())
-        # If neither BM25 nor dense found specific matches, fall back to sequential top_k
+        # No retrieval evidence means no hits.
         if not all_candidate_indices:
-            all_candidate_indices = set(range(min(top_k, len(self.chunks))))
+            return []
 
         q_tokens = set(tokenize_bilingual(query))
         results: list[SearchResult] = []
@@ -208,9 +210,6 @@ class HybridRetriever:
                 rrf += bm25_weight * (1.0 / (self.rrf_k + r_bm25))
             if r_dense is not None:
                 rrf += dense_weight * (1.0 / (self.rrf_k + r_dense))
-            if r_bm25 is None and r_dense is None:
-                # Fallback score
-                rrf = 1.0 / (self.rrf_k + idx + 1)
 
             # Matched surface forms / tokens
             chunk_tokens = set(tokenize_bilingual(chunk.text))

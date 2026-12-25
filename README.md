@@ -4,8 +4,6 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-teal.svg)](https://fastapi.tiangolo.com/)
 [![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black.svg)](https://nextjs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Status](https://img.shields.io/badge/CI%20Gate-100%25%20Passing-success.svg)](eval/run_eval.py)
-
 > ⚖️ **Mandatory Disclaimer:**  
 > **"AI-assisted summary. Verify against the source document."**  
 > *"एआई-सहायता प्राप्त सारांश। मूल दस्तावेज़ से सत्यापन करें।"*  
@@ -13,18 +11,33 @@
 
 ---
 
-## Overview
+## Research question
 
-The **Court Brief Engine** is an end-to-end, production-grade bilingual (Hindi/English) decision-support system specifically designed for Indian courts (Revenue Courts, District Courts, and High Courts).
+Can a case brief cite text that appears on the right page and still get the
+decision wrong? In Hindi, **दाखिल खारिज** can name a land-record proceeding.
+The word खारिज also appears in orders rejecting applications. This prototype
+tests how well a Hindi and English extractor can distinguish those uses,
+identify the operative sentence and defer uncertain cases to a reviewer.
 
-When a judicial officer or advocate uploads a court petition or order (in English, Hindi, or mixed Devanagari/Latin script), the engine automatically produces:
-1. **Bilingual Case Brief**: Structured case metadata (case number, jurisdiction, parties, timeline, claims) with verbatim page citations and confidence scores.
-2. **Deterministic Rule-Check Report**: Evaluation of statutory compliance (limitation periods, jurisdiction, mandatory affidavits) executed via deterministic code rules, **never** via unverified LLM generation.
-3. **Cross-Document Conflict Detection**: Identification of contradictory dates, party name discrepancies, and status mismatches across petitions and counter-affidavits with side-by-side citations.
-4. **Grounded Judicial Q&A**: Follow-up chat interface strictly grounded in the uploaded case record with verified page references and zero-hallucination refusals.
-5. **Interactive 50/50 Split-Screen UI**: Next.js 14 judicial workspace featuring bidirectional citation jumping, real-time Hindi/English UI toggle, and user-correction modals.
+[Development results](docs/system_report.md) · [Reproduction steps](docs/eval.md) · [Limitations](docs/known-limitations.md)
 
----
+On the six synthetic development PDFs, the local extractor got 50 of 66 fields
+correct. All 48 predicted values had quotations located in OCR text. Only
+34 of the 59 positive reference fields had both the right value and the
+annotated evidence. Four digital cases had the correct status and quote.
+The extractor deferred both scanned cases. The field and language scores remain below the original targets.
+
+## What runs by default
+
+The application processes PDFs, extracts structured fields, displays source
+citations and exposes a review workflow. The default path uses deterministic
+patterns and BM25 indexing. Callers can inject a model or embedder. The
+evaluation uses neither. The application evaluates only active rules. All
+supplied rules are drafts, so no legal compliance finding is available.
+
+Use synthetic or authorized de-identified material. Review any output against
+the original document. This research prototype has not been validated for
+judicial deployment.
 
 ## Architecture & Data Flow
 
@@ -32,8 +45,8 @@ When a judicial officer or advocate uploads a court petition or order (in Englis
 flowchart LR
     A[Court PDF] --> B[Ingest & Hardening]
     B --> C[Hybrid OCR & PII Masker]
-    C --> D[Chunker & Hybrid Retriever]
-    D --> E[Two-Pass Extractor]
+    C --> D[Chunker and BM25 index]
+    D --> E[Evidence-based extraction]
     E --> F[Canonical Normalizer]
     F --> G[Deterministic Rules Engine]
     F --> H[Conflict Detector]
@@ -47,14 +60,14 @@ flowchart LR
 | :---: | :--- | :--- |
 | **Data Layer** | **Schemas & Data Models** | Pydantic canonical court schemas, pipeline interfaces, versioned models |
 | **Ingestion** | **Court OCR & PII Masker** | OpenCV deskew/binarization, Tesseract, Fernet-encrypted Indian PII masking |
-| **Retrieval** | **Structure-Aware Retriever** | Section boundary chunker, BM25Okapi + Dense hybrid retriever (RRF $k=60$) |
-| **Extraction** | **Two-Pass Consensus Extractor** | Candidate extraction with verbatim Unicode NFKC citation verification |
+| **Retrieval** | **Structure-Aware Retriever** | Section-aware chunks, BM25, optional dense ranking via an injected embedder |
+| **Extraction** | **Field extractor** | Candidate extraction with verbatim Unicode NFKC citation verification |
 | **Normalization** | **Ontology & Conflict Engine** | Concept ontology mapper, cross-document temporal & party conflict detector |
-| **Reasoning** | **Deterministic Rules Engine** | Declarative AST rules evaluator, UP Revenue Code & CPC Order VII Rule 11 |
+| **Reasoning** | **Deterministic Rules Engine** | Declarative rules with active-only application checks |
 | **Backend API** | **FastAPI Async Engine** | Async REST API endpoints, 10-stage background job runner, SHA-256 audit logs |
 | **Frontend UI** | **Judicial Web Interface** | Next.js 14 + Tailwind split-screen viewer, bidirectional citation jumping, PDF/Text exports |
-| **Evaluation** | **Benchmark & SMT Suite** | Evaluation against IIT Kanpur IL-TUR (ACL 2024), OCR stress test, Z3 SMT proofs |
-| **Security** | **Data Sovereignty & Defense** | DPDPA 2023 compliance, XML boundary breakout defense, untrusted data sanitizer |
+| **Evaluation** | **Benchmark & SMT Suite** | Synthetic field evaluation, measured OCR errors, optional IL-TUR party-name diagnostic and separate Z3 examples |
+| **Security** | **Data Sovereignty & Defense** | PII masking and input sanitization for development |
 | **Deployment** | **Containerized Infrastructure** | Multi-stage Docker, AWS Mumbai (`ap-south-1`) production spec, operations runbook |
 
 ---
@@ -68,19 +81,20 @@ flowchart LR
 
 ### 2. Backend Setup
 ```bash
-# Clone the repository
-git clone https://github.com/organization/court-brief-engine.git
-cd court-brief-engine
+# Skip the two commands below if you already have the corrected project folder.
+git clone https://github.com/PratyayRajak/legal-case.git
+cd legal-case
 
 # Create virtual environment
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Install dependencies in editable mode
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
+python -m spacy download en_core_web_lg
 
 # Configure environment
-cp .env.example .env
+test -f .env || cp .env.example .env
 
 # Run FastAPI backend server
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -100,9 +114,9 @@ Frontend application will be accessible at `http://localhost:3000`.
 
 ---
 
-## Production Deployment (Docker Compose)
+## Deployment examples (Docker Compose)
 
-To spin up the entire production stack (FastAPI Backend, Next.js Frontend, PostgreSQL, Redis, and MinIO) with one command:
+The deployment files are examples. Check configuration, credentials, data handling and access controls before use.
 
 ```bash
 # Configure production secrets
@@ -136,9 +150,12 @@ ruff check .
 mypy app/ pipeline/ rules/ eval/
 ```
 
-### Run CI Evaluation Gate
+### Reproduce the development scores
+
+The final command exits with status 1 while the original quality thresholds remain unmet.
 ```bash
-python eval/run_eval.py --ci-gate
+python -m eval.run_eval
+python -m eval.run_eval --ci-gate
 ```
 
 ---
@@ -146,7 +163,7 @@ python eval/run_eval.py --ci-gate
 ## Documentation Index
 
 - **[System Architecture & Design Principles](docs/architecture.md)**
-- **[PhD Research Report & Technical Innovations](docs/system_report.md)**
+- **[Research question and measured results](docs/system_report.md)**
 - **[Production Operations & Deployment Runbook](docs/deployment.md)**
 - **[AWS ap-south-1 (Mumbai) Deployment Specification](deploy/aws-ecs-mumbai.md)**
 - **[Data Privacy & DPDPA 2023 Handling](docs/data-handling.md)**

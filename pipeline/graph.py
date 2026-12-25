@@ -1,7 +1,7 @@
 """LangGraph pipeline graph definition.
 
 The graph is defined here and nodes are wired in order.
-In Phase 1, all nodes are stubs. The graph structure is correct.
+The job runner also invokes these nodes directly.
 """
 from __future__ import annotations
 

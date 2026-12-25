@@ -1,44 +1,21 @@
-# Known Limitations
+# Known limitations
 
-## Phase 1 (Current)
-
-This is the skeleton phase. No actual document processing is implemented.
-All pipeline nodes are stubs.
-
-## Planned Limitations (all phases)
-
-### Handwriting Recognition
-Handwritten text in documents is not supported. Only printed text
-(digital PDF or scanned printed pages) is processed.
-If a page appears to be handwritten, it is flagged with `needs_review=True`.
-
-### Rule Coverage
-Rules are PLACEHOLDER until provided by a qualified Hindi legal expert.
-Current rules cover: court hierarchy, limitation period, jurisdiction,
-required documents, date consistency. Additional rules require expert input.
-
-### Glossary Review Status
-All concepts in `glossary/concepts.yaml` are PLACEHOLDER and marked with
-`review.reviewed_by: null`. A qualified Hindi legal expert must review and
-approve each concept before the system is used in real proceedings.
-
-### Case Types Supported
-- v1: Revenue cases, district court level.
-- Other case types (civil, criminal, family) require configuration additions:
-  field set, questions, glossary concepts, rules.
-
-### Language Support
-- Supported: Hindi (Devanagari), English, mixed Hindi+English documents.
-- Not supported: Other Indian scripts (Tamil, Telugu, etc.),
-  handwriting, audio, video.
-
-### OCR Quality
-- Degraded scans (poor lighting, distortion, low DPI) may have high error rates.
-- OCR confidence is reported per page so users can identify low-quality pages.
-- Minimum recommended scan quality: 300 DPI, good contrast.
-
-### AI Limitations
-- The system assists and never decides.
-- Extraction accuracy depends on document quality and LLM performance.
-- Always verify extracted fields against the source document.
-- Confidence scores are calibrated but not perfect.
+- This is a research prototype for human review. The supplied rules are
+  drafts and the vocabulary needs qualified review. No active rules means
+  that no compliance finding is available.
+- The status matcher uses Hindi and English patterns and sentence context.
+  It can miss OCR-corrupted words, split lines, quotations, multi-party
+  rulings and decisions outside its vocabulary. Review unresolved cases
+  against the original PDF.
+- A source citation identifies text on the OCR page. OCR can misread the
+  original, and an authentic quote can be used in the wrong context.
+- The extractor's legacy confidence field records a binary check for usable
+  evidence with no review flag. It is not a calibrated probability.
+- The default extractor uses deterministic patterns. A model client and a
+  dense embedder require explicit injection. No external model is invoked
+  by the current evaluation.
+- Six synthetic PDFs and a single bilingual pair are suitable for regression
+  testing. They provide no estimate of deployment accuracy.
+- Use synthetic or authorized, appropriately de-identified files. Review
+  authentication, storage, masking, access controls and retention before
+  handling any sensitive material. Keep raw reports private.

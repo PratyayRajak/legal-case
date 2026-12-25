@@ -58,6 +58,13 @@ export const RulesPanel: React.FC<RulesPanelProps> = ({ rules }) => {
       </div>
 
       <div className="space-y-4">
+        {rules.length === 0 && (
+          <p className="text-sm text-slate-700">
+            {lang === "hi"
+              ? "कोई सक्रिय नियम लागू नहीं हुआ। अनुपालन की पुष्टि नहीं हुई है।"
+              : "No active rules were applied. Compliance is unconfirmed."}
+          </p>
+        )}
         {rules.map((r, idx) => (
           <div
             key={idx}

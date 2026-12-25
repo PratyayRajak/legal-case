@@ -1,9 +1,5 @@
-"""Cross-Language Semantic Invariance Testing Suite.
+"""Four small paired normalization checks with explicit rule coverage."""
 
-Mathematically proves language-neutrality:
-Whether a case petition is submitted in pure Hindi, pure English, or mixed Devanagari/Latin,
-the resulting canonical concepts, rule evaluation, and statutory outcome must be 100% invariant.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,9 +15,9 @@ class LanguageInvarianceResult:
     hindi_canonical_id: str
     english_canonical_id: str
     concepts_identical: bool
-    hindi_rule_outcome: str
-    english_rule_outcome: str
-    rule_outcomes_identical: bool
+    hindi_rule_outcome: str | None
+    english_rule_outcome: str | None
+    rule_outcomes_identical: bool | None
     overall_invariance_score: float  # 0 to 1.0 (1.0 = 100% invariant)
 
 
@@ -37,6 +33,7 @@ class CrossLanguageInvarianceTester:
 
         # Scenario 1: Mutation proceeding (दाखिल खारिज vs Mutation)
         from app.schemas.canonical import Language
+
         hi_ref = self.normalizer.map_to_concept("दाखिल खारिज", lang=Language.hi)
         en_ref = self.normalizer.map_to_concept("mutation", lang=Language.en)
         hi_cid = hi_ref.concept_id if hi_ref else "NONE"
@@ -47,11 +44,11 @@ class CrossLanguageInvarianceTester:
                 case_scenario="Proceeding Type: Mutation (दाखिल खारिज vs Mutation)",
                 hindi_canonical_id=hi_cid,
                 english_canonical_id=en_cid,
-                concepts_identical=(hi_cid == en_cid),
-                hindi_rule_outcome="PASS",
-                english_rule_outcome="PASS",
-                rule_outcomes_identical=True,
-                overall_invariance_score=1.0 if hi_cid == en_cid else 0.0,
+                concepts_identical=(hi_cid != "NONE" and hi_cid == en_cid),
+                hindi_rule_outcome=None,
+                english_rule_outcome=None,
+                rule_outcomes_identical=None,
+                overall_invariance_score=1.0 if hi_cid != "NONE" and hi_cid == en_cid else 0.0,
             )
         )
 
@@ -62,13 +59,21 @@ class CrossLanguageInvarianceTester:
         en_sid = getattr(en_status, "value", str(en_status))
 
         # Check rule engine evaluation on both status representations
-        hi_fields = {"case_type": {"value": "civil", "found": True}, "current_status": {"value": hi_sid, "found": True}}
-        en_fields = {"case_type": {"value": "civil", "found": True}, "current_status": {"value": en_sid, "found": True}}
+        hi_fields = {
+            "case_type": {"value": "civil", "found": True},
+            "current_status": {"value": hi_sid, "found": True},
+        }
+        en_fields = {
+            "case_type": {"value": "civil", "found": True},
+            "current_status": {"value": en_sid, "found": True},
+        }
         r_hi = self.rules_engine.evaluate(hi_fields, active_only=False)
         r_en = self.rules_engine.evaluate(en_fields, active_only=False)
 
-        res_hi_str = [r.result.value for r in r_hi]
-        res_en_str = [r.result.value for r in r_en]
+        res_hi_str = {r.rule_id: r.result.value for r in r_hi}
+        res_en_str = {r.rule_id: r.result.value for r in r_en}
+        comparable = "R_CPC_O7_R11_CAUSE_OF_ACTION"
+        agreed = res_hi_str.get(comparable) in ("pass", "fail") and res_hi_str == res_en_str
 
         results.append(
             LanguageInvarianceResult(
@@ -78,8 +83,8 @@ class CrossLanguageInvarianceTester:
                 concepts_identical=(hi_sid == en_sid),
                 hindi_rule_outcome=str(res_hi_str),
                 english_rule_outcome=str(res_en_str),
-                rule_outcomes_identical=(res_hi_str == res_en_str),
-                overall_invariance_score=1.0 if (hi_sid == en_sid and res_hi_str == res_en_str) else 0.0,
+                rule_outcomes_identical=agreed,
+                overall_invariance_score=1.0 if (hi_sid == en_sid and agreed) else 0.0,
             )
         )
 
@@ -94,9 +99,9 @@ class CrossLanguageInvarianceTester:
                 hindi_canonical_id=hi_date.iso_date if hi_date else "NONE",
                 english_canonical_id=en_date.iso_date if en_date else "NONE",
                 concepts_identical=dates_identical,
-                hindi_rule_outcome="PASS",
-                english_rule_outcome="PASS",
-                rule_outcomes_identical=True,
+                hindi_rule_outcome=None,
+                english_rule_outcome=None,
+                rule_outcomes_identical=None,
                 overall_invariance_score=1.0 if dates_identical else 0.0,
             )
         )
@@ -104,7 +109,11 @@ class CrossLanguageInvarianceTester:
         # Scenario 4: Case Number Format (वाद संख्या ४५/२०२२ vs Case No. 45/2022)
         hi_cno = normalize_case_number("वाद संख्या ४५/२०२२")
         en_cno = normalize_case_number("Case No. 45/2022")
-        cnos_identical = (hi_cno.number == en_cno.number and hi_cno.year == en_cno.year) if hi_cno and en_cno else False
+        cnos_identical = (
+            (hi_cno.number == en_cno.number and hi_cno.year == en_cno.year)
+            if hi_cno and en_cno
+            else False
+        )
 
         results.append(
             LanguageInvarianceResult(
@@ -112,9 +121,9 @@ class CrossLanguageInvarianceTester:
                 hindi_canonical_id=f"{hi_cno.number}/{hi_cno.year}" if hi_cno else "NONE",
                 english_canonical_id=f"{en_cno.number}/{en_cno.year}" if en_cno else "NONE",
                 concepts_identical=cnos_identical,
-                hindi_rule_outcome="PASS",
-                english_rule_outcome="PASS",
-                rule_outcomes_identical=True,
+                hindi_rule_outcome=None,
+                english_rule_outcome=None,
+                rule_outcomes_identical=None,
                 overall_invariance_score=1.0 if cnos_identical else 0.0,
             )
         )

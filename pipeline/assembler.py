@@ -26,7 +26,7 @@ def assemble_revenue_brief(
                 field=field_name,
                 value=None,
                 found=False,
-                confidence=1.0,
+                confidence=0.0,
                 citations=[],
                 needs_review=False,
             ),

@@ -49,6 +49,7 @@ coverage.xml
 .pytest_cache/
 cover/
 eval/reports/run_*/
+eval/reports/*.json
 
 # Environments
 .env

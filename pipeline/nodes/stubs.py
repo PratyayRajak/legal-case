@@ -1,8 +1,4 @@
-"""Stub pipeline nodes for Phase 1.
-
-Each node listed in Section 6 of the spec is stubbed here.
-Full implementations are built in Phases 3-6.
-"""
+"""Pipeline nodes used by the job runner and graph."""
 from __future__ import annotations
 
 from pipeline.assembler import assemble_revenue_brief
@@ -284,7 +280,8 @@ class RulesCheckNode(PipelineNode):
             return {**state, "rules_results": [], "rules_status": "skipped"}
 
         rule_results = self.engine.evaluate(
-            canonical_fields=extracted, active_only=False
+            canonical_fields={k: v.model_dump(mode="json") if hasattr(v, "model_dump") else v
+                              for k, v in extracted.items()}, active_only=True
         )
         return {
             **state,
@@ -295,7 +292,7 @@ class RulesCheckNode(PipelineNode):
 
 
 class ConfidenceScoreNode(PipelineNode):
-    """Combine OCR, retrieval, and extraction agreement scores. Phase 5."""
+    """Aggregate binary evidence checks for present fields. This is uncalibrated."""
 
     node_name = "confidence_score"
 
@@ -307,7 +304,7 @@ class ConfidenceScoreNode(PipelineNode):
         found_confs = [
             f.confidence for f in extracted.values() if hasattr(f, "confidence") and f.found
         ]
-        avg_conf = sum(found_confs) / len(found_confs) if found_confs else 1.0
+        avg_conf = sum(found_confs) / len(found_confs) if found_confs else 0.0
         return {
             **state,
             "overall_confidence": round(avg_conf, 2),

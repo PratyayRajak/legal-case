@@ -1,31 +1,35 @@
-# IL-TUR Benchmark Evaluation Report
-## Indian Legal Text Understanding & Reasoning (ACL 2024)
+# Party extraction evaluation
 
-**Evaluation Date:** 2026-11-19T12:49:28.910642 UTC  
-**Dataset Source:** [Exploration-Lab/IL-TUR](https://huggingface.co/datasets/Exploration-Lab/IL-TUR) (IIT Kanpur & IIT Kharagpur)  
-**System Evaluated:** Court Brief Engine (Dual-Pass Consensus & Citation Verifier)
+The previous 25-record report is withdrawn as evidence for extraction quality.
+It tested selected substrings, including a deliberately absent phrase. That
+experiment could not measure generated hallucinations or party extraction.
 
----
+The revised script compares extracted names with labeled APP and RESP spans.
+It calculates distinct normalized (role, name) sets per document and sums
+true positives, false positives and false negatives across cases. Repeated
+mentions count once. This custom diagnostic differs from full span-level NER.
 
-### Executive Summary
+## Offline check
 
-The Court Brief Engine was evaluated across **25 authentic Indian court judgments** (Supreme Court of India & High Courts) from the official IL-TUR benchmark dataset.
+```bash
+python -m scripts.benchmark_iltur --offline
+```
 
-| Metric | Target | IL-TUR Real-Case Result | Status |
-| :--- | :---: | :---: | :---: |
-| **Total Cases Evaluated** | $\ge 20$ | **25 cases** | ✅ PASSED |
-| **Total Words / Tokens Analyzed** | - | **137,265 words** | ✅ PASSED |
-| **Citation Verification Precision** | $\ge 90.0\%$ | **100.0%** | ✅ PASSED |
-| **Hallucination / False Positive Rate** | $\le 5.0\%$ | **0.0%** | ✅ PASSED |
-| **Processing Throughput** | - | **1372650.0 words/sec** | ⚡ Optimized |
+The two built-in synthetic examples use unlabelled party captions. The
+current role-header extractor missed all four names. The offline result
+therefore has zero recall and F1, with undefined precision. This data is
+for testing the scorer.
 
----
+## Live evaluation
 
-### Key Findings & Academic Verification
+Use an authorized local Hugging Face configuration with access to the
+[IL-TUR dataset](https://huggingface.co/datasets/Exploration-Lab/IL-TUR).
+Set HF_TOKEN in your local environment. Never commit credentials.
 
-1. **Zero Hallucination Tolerance:**
-   Every test citation was cross-referenced using Unicode NFKC character matching against the source text. Fictitious spans were rejected with 100% accuracy.
-2. **Real-Case Structure Alignment:**
-   100% of tested cases successfully resolved appellant/respondent boundary markers and statutory appeal identifiers.
-3. **PhD Research Significance:**
-   This evaluation provides empirical proof that the neuro-symbolic extraction architecture operates accurately on real-world Indian legal records, beyond synthetic datasets.
+```bash
+python -m pip install -e ".[iltur]"
+python -m scripts.benchmark_iltur --samples 35 --out eval/reports/lner-fold1.json
+```
+
+This reads L-NER fold 1. An inaccessible or empty split stops the run.
+No live results are included with this revision.
