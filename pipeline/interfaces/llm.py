@@ -1,6 +1,6 @@
 """LLM client interface.
 
-Implementations: OpenAI-compatible API (dev) and self-hosted open model (production).
+Model calls require explicitly injecting an implementation.
 Temperature is always 0 for extraction tasks to maximize determinism.
 
 Prompt-injection defense: document text is always passed as data, never as instructions.

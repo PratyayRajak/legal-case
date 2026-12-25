@@ -9,7 +9,7 @@ from eval.ocr_stress_test import OCRDegradationStressTester
 
 def main() -> None:
     print("=" * 85)
-    print("      ADVANCED RESEARCH BENCHMARK SUITE — RESULTS FOR SUPERVISOR")
+    print("      Development diagnostics")
     print("=" * 85)
 
     # 1. OCR Stress Test
@@ -17,11 +17,11 @@ def main() -> None:
     ocr_results = ocr_tester.run_stress_suite()
     print("\n[BENCHMARK 1] OCR DEGRADATION STRESS CURVE (Physical Degradation)")
     print("-" * 85)
-    print(f"{'Noise Type':<30} | {'Severity':<10} | {'Raw PSNR':<10} | {'Proc PSNR':<10} | {'Readability':<12}")
+    print(f"{'Noise Type':<30} | {'Severity':<10} | {'Raw PSNR':<10} | {'Proc PSNR':<10} | {'OCR CER':<12}")
     print("-" * 85)
     for r in ocr_results:
         sev_str = f"{r.severity}" + ("%" if "Smudge" in r.noise_type else (" deg" if "Skew" in r.noise_type else ""))
-        print(f"{r.noise_type:<30} | {sev_str:<10} | {r.raw_psnr:<10} | {r.preprocessed_psnr:<10} | {r.ocr_readability_score:.1f}%")
+        print(f"{r.noise_type:<30} | {sev_str:<10} | {r.raw_psnr:<10} | {r.preprocessed_psnr:<10} | {100*r.character_error_rate:.1f}%")
 
     # 2. Counterfactual Attacks
     cf_tester = CounterfactualTamperingEvaluator()
@@ -44,21 +44,22 @@ def main() -> None:
     for inv in inv_results:
         ident_str = "TRUE (Invariant)" if inv.concepts_identical else "FALSE"
         score_str = f"{inv.overall_invariance_score * 100:.1f}%"
-        print(f"{inv.case_scenario[:45]:<45} | {ident_str:<20} | {score_str}")
+        rule = "N/A" if inv.rule_outcomes_identical is None else str(inv.rule_outcomes_identical)
+        print(f"{inv.case_scenario[:45]:<45} | {ident_str:<20} | {score_str} | rule agreement {rule}")
 
     # 4. Formal SMT Verification with Z3
     smt_verifier = LegalRulesFormalVerifier()
     smt_results = smt_verifier.run_all_formal_proofs()
-    print("\n\n[BENCHMARK 4] Z3 FORMAL SMT MATHEMATICAL VERIFICATION (Theorem Proving)")
+    print("\n\n[BENCHMARK 4] Z3 examples (independent formulas, no validation of deployed rules)")
     print("-" * 85)
     print(f"{'Theorem Name':<42} | {'Theorem Proven':<15} | {'Formal SMT Status'}")
     print("-" * 85)
     for p in smt_results:
-        proven_str = "Q.E.D. (TRUE)" if p.is_theorem_proven else "UNPROVEN"
+        proven_str = "UNSAT" if p.is_theorem_proven else "UNPROVEN"
         print(f"{p.theorem_name:<42} | {proven_str:<15} | {p.proof_result[:25]}...")
 
     print("\n" + "=" * 85)
-    print("ALL 4 BENCHMARKS SUCCESSFULLY EXECUTED AND MATHEMATICALLY VERIFIED!")
+    print("Finished diagnostics. Review the individual results above.")
     print("=" * 85)
 
 

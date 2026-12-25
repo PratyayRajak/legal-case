@@ -1,0 +1,113 @@
+"""Conservative status extraction for Hindi and English court orders."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any
+
+MUTATION = re.compile(r"दा[खख़]़?िल[\s\-–—‐]*[खख़]़?ारि[जज़]़?|नामांतरण|नामान्तरण|\bmutation\b", re.I)
+# The heading 'दाखिल खारिज' describes a proceeding. Mask it for matching only.
+NON_DECISION = re.compile(
+    r"\b(?:history|previous(?:ly)?|prior|earlier|lower court|trial court|impugned|precedent|"
+    r"prayer|request(?:s|ed)?|sought|seeks?|argu(?:es|ed)|submit(?:s|ted)|prays?|"
+    r"if|may|might|could|should|would|shall|not|never|no|without|interim|objection|"
+    r"permission|leave to|bail|partly|partially|set aside|costs|counsel|time is|cross-examination)\b|n['’]t\b|"
+    r"पूर्व|अवर न्यायालय|निचली अदालत|प्रार्थना है|अनुरोध|यदि|नहीं|नही|\sन किया|\sन की|"
+    r"न जाए|किया जाए|की जाए|किया जाये|की जाये|आपत्ति|अंतरिम|आंशिक|योग्य|निवेदन|स्वीकार करें|खारिज करें",
+    re.I,
+)
+ANCHOR = re.compile(
+    r"\b(?:petition|suit|appeal|application|matter|case|order|status|claim)\b|"
+    r"आवेदन|याचिका|अपील|पत्रावली|प्रार्थना\s*पत्र|वाद|मुकदमा|आदेश|स्थिति",
+    re.I,
+)
+EXPLICIT = re.compile(
+    r"\b(?:final order|current status|present (?:appeal|petition|application))\b|अंतिम आदेश|वर्तमान स्थिति|प्रस्तुत अपील",
+    re.I,
+)
+CUES = {
+    "rejected": re.compile(r"\b(?:dismissed|rejected)\b|[खख़]़?ारि[जज़]़?|निरस्त"),
+    "allowed": re.compile(r"\b(?:allowed|granted)\b|(?<!अ)स्वीकार|मंजूर"),
+    "pending": re.compile(r"\bpending\b|विचाराधीन|लंबित|लम्बित"),
+    "disposed": re.compile(r"\bdisposed\b|निस्तारित"),
+    "withdrawn": re.compile(r"\bwithdrawn\b|वापस लि[यए]"),
+    "stayed": re.compile(r"\bstayed\b|स्थगित"),
+}
+REASON = re.compile(
+    r"(?:क्योंकि|कारण|वादी\s+द्वारा|प्रमाणित\s+प्रति|reason\b|grounds\b|failed\s+to|because\b)", re.I
+)
+
+
+def match_status(sentence: str, *, label: bool = False) -> str | None:
+    """Match one unambiguous outcome. Bare labels are for normalization only."""
+    text = " ".join(unicodedata.normalize("NFKC", sentence).casefold().split())
+    text = MUTATION.sub(" ", text).strip()
+    if NON_DECISION.search(text) or (not label and not ANCHOR.search(text)):
+        return None
+    if not label and re.search(r"^(?:subject|matter|heading|विषय|प्रकरण)\s*:", text):
+        return None
+    matches = [value for value, pattern in CUES.items() if pattern.search(text)]
+    if len(matches) != 1:
+        return None
+    # "Pending disposal" alone does not state the status of the current case.
+    if matches[0] == "pending" and re.search(
+        r"\bpending (?:the |final )?(?:disposal|decision|hearing)\b", text
+    ):
+        return None
+    return matches[0]
+
+
+def extract_status(pages: dict[int, str]) -> dict[str, dict[str, Any]]:
+    """Prefer explicit final orders and abstain on equally strong conflicting evidence."""
+    status: dict[str, Any] = {"found": False, "value": None}
+    reason: dict[str, Any] = {"found": False, "value": None}
+    result = {"current_status": status, "rejection_reason": reason}
+    candidates = []
+    for page, text in sorted(pages.items()):
+        historical = False
+        previous = ""
+        for raw in re.split(r"(?<=[।.!?])\s+|[\r\n]+", text):
+            quote = raw.strip()
+            if not quote:
+                continue
+            heading = " ".join(quote.lower().split()).strip(" :.-")
+            if heading in {
+                "history",
+                "case history",
+                "procedural history",
+                "background",
+                "इतिहास",
+                "पूर्व कार्यवाही",
+            }:
+                historical = True
+                previous = ""
+                continue
+            if re.match(
+                r"^(?:(?:final )?order|judgment|decision|current status|आदेश|निर्णय|अंतिम आदेश|वर्तमान स्थिति)(?:\s|:|$)",
+                heading,
+            ):
+                historical = False
+            if historical:
+                continue
+            value = match_status(quote)
+            if value:
+                candidates.append((bool(EXPLICIT.search(quote)), value, page, quote, previous))
+            previous = quote
+    if not candidates:
+        return result
+    strongest = max(c[0] for c in candidates)
+    finalists = [c for c in candidates if c[0] == strongest]
+    if len({c[1] for c in finalists}) != 1:
+        status["review_reason"] = "Conflicting case outcomes"
+        return result
+    _, value, page, quote, previous = finalists[-1]
+    status.update(found=True, value=value, page=page, snippet=quote)
+    if value == "rejected":
+        for line in (quote, previous):
+            if REASON.search(line) and not re.search(
+                r"\b(?:history|earlier|prior)\b|पूर्व", line, re.I
+            ):
+                reason.update(found=True, value=line, page=page, snippet=line)
+                break
+    return result

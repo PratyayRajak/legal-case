@@ -1,7 +1,6 @@
 """Multilingual text embedder interface.
 
-Default: BGE-M3 (multilingual, supports Hindi and English).
-Configurable via settings.embedding_model_name.
+Dense retrieval requires an explicitly supplied implementation.
 Queries in either language should match chunks in either language.
 """
 from __future__ import annotations

@@ -4,16 +4,19 @@ from __future__ import annotations
 from eval.counterfactual_test import CounterfactualTamperingEvaluator
 from eval.formal_verification import LegalRulesFormalVerifier
 from eval.invariance_test import CrossLanguageInvarianceTester
-from eval.ocr_stress_test import OCRDegradationStressTester
+from eval.ocr_stress_test import OCRDegradationStressTester, character_error_rate
 
 
 class TestHardResearchBenchmarks:
-    def test_ocr_degradation_stress_suite(self) -> None:
+    def test_ocr_degradation_stress_suite(self, monkeypatch) -> None:
+        import pytesseract
+        monkeypatch.setattr(pytesseract, "image_to_string", lambda *args, **kwargs: "")
         tester = OCRDegradationStressTester()
         results = tester.run_stress_suite()
         assert len(results) == 15
-        assert all(r.recovered_successfully for r in results)
-        assert all(r.ocr_readability_score >= 50.0 for r in results)
+        assert all(r.character_error_rate == 1.0 for r in results)
+        assert character_error_rate("case 123", "case 124") == 1 / 8
+        assert character_error_rate("case 123", "case  123") == 0
 
     def test_adversarial_counterfactual_suite(self) -> None:
         tester = CounterfactualTamperingEvaluator()
@@ -28,6 +31,7 @@ class TestHardResearchBenchmarks:
         assert len(results) == 4
         assert all(r.overall_invariance_score == 1.0 for r in results)
         assert all(r.concepts_identical for r in results)
+        assert sum(r.rule_outcomes_identical is None for r in results) == 3
 
     def test_z3_formal_verification_theorems(self) -> None:
         verifier = LegalRulesFormalVerifier()

@@ -26,6 +26,7 @@ from eval.normalize import (
     normalize_date,
 )
 from glossary.loader import GlossaryLoader
+from pipeline.status import MUTATION, match_status
 
 
 class CanonicalNormalizer:
@@ -72,20 +73,9 @@ class CanonicalNormalizer:
         except ValueError:
             pass
 
-        # Check surface form mapping
-        if any(term in val_str for term in ["खारिज", "निरस्त", "dismiss", "reject"]):
-            return CaseStatus.rejected, False, None
-        if any(term in val_str for term in ["स्वीकार", "मंजूर", "allow"]):
-            return CaseStatus.allowed, False, None
-        if any(term in val_str for term in ["निस्तारित", "फैसला", "dispose"]):
-            return CaseStatus.disposed, False, None
-        if any(term in val_str for term in ["स्थगन", "स्टे", "stay"]):
-            return CaseStatus.stayed, False, None
-        if any(term in val_str for term in ["लंबित", "विचाराधीन", "pending"]):
-            return CaseStatus.pending, False, None
-        if any(term in val_str for term in ["वापस", "withdrawn"]):
-            return CaseStatus.withdrawn, False, None
-
+        matched = match_status(val_str, label=True)
+        if matched:
+            return CaseStatus(matched), False, None
         return val_str, True, f"Unrecognized case status: '{raw_val}'"
 
     def normalize_court_level(self, raw_val: Any) -> tuple[CourtLevel | str, bool, str | None]:
@@ -121,7 +111,7 @@ class CanonicalNormalizer:
         except ValueError:
             pass
 
-        if any(k in val_str for k in ["नामांतरण", "नामान्तरण", "mutation"]):
+        if MUTATION.search(val_str):
             return ProceedingType.mutation, False, None
         if any(k in val_str for k in ["बंटवारा", "विभाजन", "partition"]):
             return ProceedingType.partition, False, None
@@ -171,7 +161,7 @@ class CanonicalNormalizer:
 
         elif fname in ["filing_date", "next_hearing_date"]:
             if isinstance(raw_val, dict) and "original_string" in raw_val:
-                norm_d = normalize_date(raw_val["original_string"])
+                norm_d = normalize_date(raw_val["original_string"].replace("‐", "-").replace("‑", "-"))
                 if norm_d:
                     normalized_val = {
                         "iso_date": norm_d.iso_date,
@@ -206,22 +196,21 @@ class CanonicalNormalizer:
                         )
                 normalized_val = norm_names
 
-        elif fname == "case_number":
-            if isinstance(raw_val, dict) and "original_string" in raw_val:
-                norm_c = normalize_case_number(raw_val["original_string"])
-                if norm_c:
-                    normalized_val = {
-                        "case_type": norm_c.case_type,
-                        "number": norm_c.number,
-                        "year": norm_c.year,
-                        "original_string": norm_c.original_string,
-                    }
+        elif fname == "case_number" and isinstance(raw_val, dict) and "original_string" in raw_val:
+            norm_c = normalize_case_number(raw_val["original_string"])
+            if norm_c:
+                normalized_val = {
+                    "case_type": norm_c.case_type,
+                    "number": norm_c.number,
+                    "year": norm_c.year,
+                    "original_string": norm_c.original_string,
+                }
 
         return ExtractedField(
             field=fname,
             value=normalized_val,
             found=field.found,
-            confidence=field.confidence,
+            confidence=0.0 if needs_rev else field.confidence,
             citations=field.citations,
             needs_review=needs_rev,
             review_reasons=rev_reasons,

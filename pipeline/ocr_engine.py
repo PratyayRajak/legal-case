@@ -185,7 +185,8 @@ class HybridCourtOCREngine(OCREngine):
                         output_type=Output.DICT,
                     )
                     words = []
-                    text_parts = []
+                    text_parts: list[str] = []
+                    last_line = None
                     conf_scores = []
                     n_boxes = len(data["text"])
                     scale_x = width / float(pix.w)
@@ -194,7 +195,7 @@ class HybridCourtOCREngine(OCREngine):
                     for i in range(n_boxes):
                         w_text = data["text"][i].strip()
                         conf = float(data["conf"][i])
-                        if w_text and conf > 0:
+                        if w_text and conf >= 0:
                             bx0 = float(data["left"][i]) * scale_x
                             by0 = float(data["top"][i]) * scale_y
                             bx1 = bx0 + float(data["width"][i]) * scale_x
@@ -211,10 +212,14 @@ class HybridCourtOCREngine(OCREngine):
                                     language=w_lang,
                                 )
                             )
+                            line_id = tuple(data[key][i] for key in ("block_num", "par_num", "line_num"))
+                            if text_parts:
+                                text_parts.append(" " if line_id == last_line else "\n")
                             text_parts.append(w_text)
+                            last_line = line_id
                             conf_scores.append(conf)
 
-                    full_text = " ".join(text_parts)
+                    full_text = "".join(text_parts)
                     mean_confidence = float(np.mean(conf_scores)) if conf_scores else 60.0
                 except Exception as exc:
                     logger.warning("Tesseract execution failed on page %d: %s", page_number, exc)
@@ -222,7 +227,7 @@ class HybridCourtOCREngine(OCREngine):
             if not full_text.strip():
                 # Fallback: PyMuPDF page text
                 full_text = page.get_text()
-                mean_confidence = 70.0
+                mean_confidence = 0.0
 
         doc.close()
 

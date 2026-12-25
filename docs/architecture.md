@@ -6,7 +6,9 @@
 
 The Court Brief Engine is a bilingual (Hindi/English) AI-assisted system for
 Indian courts that extracts structured information from case PDFs and checks
-procedural rule compliance.
+active procedural rules. The repository ships with drafts only.
+
+The diagram describes the intended architecture. See the [measured scope](system_report.md) for the tested local configuration.
 
 ## Architecture Diagram
 
@@ -53,13 +55,13 @@ procedural rule compliance.
 The platform is designed around a modular pipeline structure:
 
 - **1. Ingest, OCR & Security**: Validates PDF headers, applies OpenCV adaptive thresholding and deskew, and masks Indian PII (Aadhaar, PAN, phone) with Fernet encryption.
-- **2. Structure-Aware Chunker & Hybrid Retrieval**: Segments petitions on section headers without crossing page boundaries. Combines BM25Okapi and dense vector embeddings with Reciprocal Rank Fusion ($k=60$).
-- **3. Two-Pass Consensus Field Extractor**: Candidate extraction paired with Unicode NFKC verbatim source citation verification.
+- **2. Structure-Aware Chunker & Hybrid Retrieval**: Segments petitions on section headers without crossing page boundaries. Uses BM25 by default. Injecting an embedder enables reciprocal rank fusion.
+- **3. Field Extractor**: Candidate extraction paired with Unicode NFKC verbatim source citation verification.
 - **4. Concept Ontology Normalizer & Conflict Detector**: Maps surface forms to canonical legal concepts and detects cross-document factual contradictions.
-- **5. Deterministic Legal Rules Engine**: Pure AST evaluation of statutory compliance (Limitation Act, UP Revenue Code, CPC Order VII Rule 11).
+- **5. Deterministic Legal Rules Engine**: Draft rule definitions for development. The application loads only active rules.
 - **6. Asynchronous API & Tamper-Evident Audit**: FastAPI background jobs with SHA-256 document hashing and user action audit trail.
 - **7. Split-Screen Judicial UI**: Next.js 14 bilingual workspace with interactive citation jumping and official PDF/Text exports.
-- **8. Academic Verification & SMT Proofs**: Evaluated on IIT Kanpur IL-TUR (ACL 2024), physical degradation curves, and Microsoft Z3 automated theorem proving.
+- **8. Evaluation** uses local PDF fixtures and OCR degradation tests. Party-name scoring needs a separately authorized dataset. Z3 checks independent examples.
 
 ## Module Implementation Details
 
@@ -76,8 +78,8 @@ The platform is designed around a modular pipeline structure:
 - **Cloud Architecture & DPDPA Compliance (`deploy/aws-ecs-mumbai.md`, `docs/deployment.md`)**:
   - Sovereign India AWS deployment architecture in `ap-south-1` (Mumbai) across multi-AZ subnets, ECS Fargate, RDS PostgreSQL Multi-AZ with KMS CMK encryption.
   - Complete operations guide detailing reverse-proxy SSL configurations (Nginx), DB migration runbooks, and automated daily backup routines.
-- **PhD Engineering & Research Report (`docs/system_report.md`)**:
-  - Comprehensive scientific document detailing the Indian court pendency challenge, bilingual diglossia, deterministic rules vs. probabilistic LLM extraction, Devanagari Unicode NFKC normalizer, reversible PII encryption, full quantitative benchmarks, and future doctoral research roadmap.
+- **Development report (`docs/system_report.md`)**:
+  - Results for six synthetic files and a description of a proposed held-out study.
 
 ### Untrusted Data Sanitization & Prompt-Injection Defense
 
@@ -110,7 +112,7 @@ The platform is designed around a modular pipeline structure:
 - **Split-Screen Interactive Layout (`50% / 50%`)**:
   - **Left Pane (`DocumentViewer.tsx`)**: PDF page viewer with pagination, active citation jump, and highlighted source evidence snippet banners.
   - **Right Pane Tabbed Workspace**:
-    - **Case Brief Tab (`CaseBriefViewer.tsx`)**: Canonical case identity, parties (with transliteration keys), timeline, status, confidence chips, clickable citation links, and user correction modal.
+    - **Case Brief Tab (`CaseBriefViewer.tsx`)**: Canonical case identity, parties (with transliteration keys), timeline, status, evidence and review labels, clickable citation links, and user correction modal.
     - **Rule Compliance Tab (`RulesPanel.tsx`)**: Deterministic rules engine report displaying the original Hindi rule text (`text_hi`) as legal authority, result badge (`PASS` / `FAIL` / `CANNOT_EVALUATE`), and bilingual explanations.
     - **Conflict Report Tab (`ConflictPanel.tsx`)**: Dual side-by-side evidence viewer (`Evidence A` vs `Evidence B`) for cross-document inconsistencies with severity badges.
     - **Grounded Q&A Tab (`QAPanel.tsx`)**: File-grounded chat interface with verifiable page citations.
@@ -171,15 +173,15 @@ The platform is designed around a modular pipeline structure:
   - Respects page and legal section boundaries ("न्यायालय", "आदेश", "ORDER SHEET", "तथ्य", "निर्णय").
   - Ensures citations never cross page boundaries.
 - **Hybrid Retriever (`pipeline/retriever.py`)**:
-  - Bilingual BM25Okapi lexical index + dense vector search combined via Reciprocal Rank Fusion (RRF, $k=60$).
+  - Bilingual BM25 with optional dense vector search using reciprocal rank fusion.
 
-### Two-Pass Consensus Field Extractor & Verbatim Citation Verifier
+### Field Extractor & Verbatim Citation Verifier
 
 - **Prompts & Security (`pipeline/prompts.py`)**:
   - Strict untrusted data enclosure (`<document_text>`), zero-temperature determinism, strict JSON schema.
 - **Two-Pass Canonical Field Extractor (`pipeline/extractor.py`)**:
   - Pass 1: Deterministic regex and concept matching for case numbers, dates, parties, status, and rejection grounds.
-  - Pass 2: Semantic extraction via `LLMClient` with fallback consensus.
+  - An optional `LLMClient` can supply a second opinion. Conflicting statuses trigger abstention.
   - Verbatim citation verification matching snippet presence in page OCR text via Unicode NFKC normalization.
   - Strict "not found" preference over hallucination.
 - **Brief Assembler (`pipeline/assembler.py`)**:

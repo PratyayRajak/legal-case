@@ -14,7 +14,7 @@ def test_health_endpoint() -> None:
 def test_app_configuration() -> None:
     assert app.title == "Court Brief Engine"
     assert app.version == "0.1.0"
-    routes = [route.path for route in app.routes]
+    routes = app.openapi()["paths"]
     assert "/health" in routes
     assert "/api/v1/documents/upload" in routes
     assert "/api/v1/jobs/{job_id}" in routes

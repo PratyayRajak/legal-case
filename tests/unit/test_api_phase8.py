@@ -77,13 +77,19 @@ class TestAPIPhase8:
         assert brief_data["doc_id"] == doc_id
         assert "AI-assisted summary. Verify against the source document." in brief_data["disclaimer"]
         assert brief_data["case_number"]["found"] is True
+        decision = brief_data["current_status"]
+        assert decision["value"] == "rejected"
+        quote = " ".join(decision["citations"][0]["snippet"].split())
+        assert "आवेदन खारिज किया जाता है" in quote
+        assert "दाखिल खारिज" not in quote
 
         # 6. Check Rules Compliance Report
         rules_resp = client.get(f"/api/v1/documents/{doc_id}/rules")
         assert rules_resp.status_code == 200
         rules_data = rules_resp.json()
         assert "rules_results" in rules_data
-        assert rules_data["total_rules"] >= 1
+        # The repository contains only unreviewed draft rules.
+        assert rules_data["total_rules"] == len(rules_data["rules_results"]) == 0
 
         # 7. Check Conflicts Report
         conf_resp = client.get(f"/api/v1/documents/{doc_id}/conflicts")

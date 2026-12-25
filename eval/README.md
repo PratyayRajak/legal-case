@@ -1,8 +1,8 @@
-# Evaluation Harness
+# Evaluation
 
-Built in Phase 2. See `docs/eval.md` for the full specification.
+Read the [protocol](../docs/eval.md) and [development report](../docs/system_report.md).
 
-Directories:
-- `data/docs/` — anonymized PDFs (real + synthetic)
-- `data/labels/` — ground truth JSON per document
-- `reports/` — evaluation run reports
+The included PDFs and labels are synthetic. Predictions run before the reference
+JSON files are read. Run `python -m eval.run_eval` from the repository root.
+The optional `--ci-gate` checks field accuracy, false presence, verbatim quotes,
+paired agreement and draft rule outcomes. Current measurements miss several targets.

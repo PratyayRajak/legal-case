@@ -17,27 +17,27 @@ export const CaseBriefViewer: React.FC<CaseBriefViewerProps> = ({
   const [editingField, setEditingField] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
 
-  const renderConfidenceBadge = (confidence: number, needsReview: boolean) => {
-    if (needsReview || confidence < 0.7) {
+  const renderEvidenceBadge = (field: ExtractedField<unknown>) => {
+    if (field.needs_review || (field.found && !field.citations?.length)) {
       return (
         <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          <span>{lang === "hi" ? "समीक्षा अपेक्षित" : "Needs Review"} ({Math.round(confidence * 100)}%)</span>
+          <span>{lang === "hi" ? "समीक्षा अपेक्षित" : "Needs Review"}</span>
         </span>
       );
     }
-    if (confidence >= 0.9) {
+    if (field.found && field.citations?.length) {
       return (
         <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
           <CheckCircle className="w-3 h-3 shrink-0" />
-          <span>{lang === "hi" ? "उच्च विश्वास" : "High Conf"} ({Math.round(confidence * 100)}%)</span>
+          <span>{lang === "hi" ? "स्रोत उद्धृत" : "Source cited"}</span>
         </span>
       );
     }
     return (
       <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
         <HelpCircle className="w-3 h-3 shrink-0" />
-        <span>{Math.round(confidence * 100)}%</span>
+        <span>{lang === "hi" ? "साक्ष्य नहीं मिला" : "No evidence extracted"}</span>
       </span>
     );
   };
@@ -53,7 +53,7 @@ export const CaseBriefViewer: React.FC<CaseBriefViewerProps> = ({
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</span>
           <div className="flex items-center space-x-2">
-            {renderConfidenceBadge(field.confidence, field.needs_review)}
+            {renderEvidenceBadge(field)}
             <button
               onClick={() => {
                 setEditingField(fieldKey);
@@ -72,7 +72,7 @@ export const CaseBriefViewer: React.FC<CaseBriefViewerProps> = ({
             renderValue(field.value)
           ) : (
             <span className="text-slate-400 italic">
-              {lang === "hi" ? "पत्रावली में उपलब्ध नहीं" : "Not Found in File"}
+              {lang === "hi" ? "पुष्टि नहीं हुई" : "Unconfirmed"}
             </span>
           )}
         </div>

@@ -94,5 +94,5 @@ class TestCanonicalFieldExtractor:
         nhd = fields["next_hearing_date"]
         assert nhd.found is False
         assert nhd.value is None
-        assert nhd.confidence == 1.0  # Confident it's absent
+        assert nhd.confidence == 0.0  # No supporting evidence for an absent value
         assert len(nhd.citations) == 0
