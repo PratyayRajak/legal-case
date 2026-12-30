@@ -21,7 +21,15 @@ identify the operative sentence and defer uncertain cases to a reviewer.
 
 [Development results](docs/system_report.md) · [Reproduction steps](docs/eval.md) · [Limitations](docs/known-limitations.md)
 
-On the six synthetic development PDFs, the local extractor got 50 of 66 fields
+**[Follow-up study](docs/status-followup.md) · [MSc project report](docs/msc-project-report-2026-12-28.md)**
+
+A historical dismissal used to become a current decision when the sentence moved
+to the next page. The revised matcher preserves section context. It passes all
+16 report checks and 120 constructed development variants. It still misses
+a paraphrase in a separate eight-item diagnostic. These tests exercise text
+extraction only. They do not update the PDF evaluation below.
+
+In the original run on the six synthetic development PDFs, the local extractor got 50 of 66 fields
 correct. All 48 predicted values had quotations located in OCR text. Only
 34 of the 59 positive reference fields had both the right value and the
 annotated evidence. Four digital cases had the correct status and quote.
@@ -81,7 +89,6 @@ flowchart LR
 
 ### 2. Backend Setup
 ```bash
-# Skip the two commands below if you already have the corrected project folder.
 git clone https://github.com/PratyayRajak/legal-case.git
 cd legal-case
 

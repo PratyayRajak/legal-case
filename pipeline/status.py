@@ -12,8 +12,8 @@ NON_DECISION = re.compile(
     r"\b(?:history|previous(?:ly)?|prior|earlier|lower court|trial court|impugned|precedent|"
     r"prayer|request(?:s|ed)?|sought|seeks?|argu(?:es|ed)|submit(?:s|ted)|prays?|"
     r"if|may|might|could|should|would|shall|not|never|no|without|interim|objection|"
-    r"permission|leave to|bail|partly|partially|set aside|costs|counsel|time is|cross-examination)\b|n['’]t\b|"
-    r"पूर्व|अवर न्यायालय|निचली अदालत|प्रार्थना है|अनुरोध|यदि|नहीं|नही|\sन किया|\sन की|"
+    r"in part|according to|recalled|witness|testified|said|stated|reported|claimed|permission|leave to|bail|partly|partially|set aside|costs|counsel|time is|cross-examination)\b|n['’]t\b|"
+    r"के अनुसार|गवाह|साक्षी|अधिवक्ता|कहा|बताया|पूर्व|अवर न्यायालय|निचली अदालत|प्रार्थना है|अनुरोध|यदि|नहीं|नही|\sन किया|\sन की|"
     r"न जाए|किया जाए|की जाए|किया जाये|की जाये|आपत्ति|अंतरिम|आंशिक|योग्य|निवेदन|स्वीकार करें|खारिज करें",
     re.I,
 )
@@ -43,6 +43,8 @@ def match_status(sentence: str, *, label: bool = False) -> str | None:
     """Match one unambiguous outcome. Bare labels are for normalization only."""
     text = " ".join(unicodedata.normalize("NFKC", sentence).casefold().split())
     text = MUTATION.sub(" ", text).strip()
+    # Remove only a terminal costs adjunct, never a negation of the decision.
+    text = re.sub(r"\s+(?:with|without)\s+costs[.!]?$", "", text)
     if NON_DECISION.search(text) or (not label and not ANCHOR.search(text)):
         return None
     if not label and re.search(r"^(?:subject|matter|heading|विषय|प्रकरण)\s*:", text):
@@ -58,37 +60,65 @@ def match_status(sentence: str, *, label: bool = False) -> str | None:
     return matches[0]
 
 
+# Only join a narrow grammatical boundary on the same page. Slice the
+# original text so the citation retains its whitespace and exact wording.
+WRAP = re.compile(
+    r"(?:\b(?:appeal|application|petition|suit|claim|case) is|(?:आवेदन|याचिका|अपील))"
+    r"[ \t]*\r?\n[ \t]*(?:allowed|dismissed|rejected|granted|pending|खारिज|स्वीकार|मंजूर|लंबित)",
+    re.I,
+)
+HISTORY = re.compile(
+    r"^(?:(?:case |procedural )?history|background|chronology|घटनाक्रम|इतिहास|पूर्व कार्यवाही)(?:\s*:|$)"
+)
+ORDER = re.compile(
+    r"^(?:(?:final )?order|judgment|decision|current status|आदेश|निर्णय|अंतिम आदेश|वर्तमान स्थिति)"
+    r"(?:\s*:|$)"
+)
+
+
+def _passages(text: str) -> list[str]:
+    passages: list[str] = []
+    start = 0
+    joins = {text.index("\n", m.start(), m.end()) for m in WRAP.finditer(text)}
+    for boundary in re.finditer(r"(?<=[।.!?])\s+|[\r\n]+", text):
+        if boundary.end() - 1 in joins:
+            continue
+        passages.append(text[start:boundary.start()].strip())
+        start = boundary.end()
+    passages.append(text[start:].strip())
+    return passages
+
+
 def extract_status(pages: dict[int, str]) -> dict[str, dict[str, Any]]:
     """Prefer explicit final orders and abstain on equally strong conflicting evidence."""
     status: dict[str, Any] = {"found": False, "value": None}
     reason: dict[str, Any] = {"found": False, "value": None}
     result = {"current_status": status, "rejection_reason": reason}
     candidates = []
+    # Section membership crosses page breaks. Evidence and reasons cannot.
+    historical = False
+    attributed = False
     for page, text in sorted(pages.items()):
-        historical = False
         previous = ""
-        for raw in re.split(r"(?<=[।.!?])\s+|[\r\n]+", text):
-            quote = raw.strip()
+        for quote in _passages(text):
             if not quote:
                 continue
-            heading = " ".join(quote.lower().split()).strip(" :.-")
-            if heading in {
-                "history",
-                "case history",
-                "procedural history",
-                "background",
-                "इतिहास",
-                "पूर्व कार्यवाही",
-            }:
+            reported = attributed
+            attributed = bool(re.search(
+                r"(?:witness said|counsel stated|गवाह ने कहा|अधिवक्ता ने कहा)\s*:?$", quote, re.I
+            ))
+            heading = " ".join(quote.casefold().split()).strip(" .-")
+            if HISTORY.match(heading):
                 historical = True
                 previous = ""
                 continue
-            if re.match(
-                r"^(?:(?:final )?order|judgment|decision|current status|आदेश|निर्णय|अंतिम आदेश|वर्तमान स्थिति)(?:\s|:|$)",
-                heading,
-            ):
+            if ORDER.match(heading):
                 historical = False
+                previous = ""
             if historical:
+                continue
+            if reported and not ORDER.match(heading):
+                previous = ""
                 continue
             value = match_status(quote)
             if value:
