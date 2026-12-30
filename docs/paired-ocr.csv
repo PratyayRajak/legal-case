@@ -1,0 +1,193 @@
+language,family,pixels,source_pages,observed_pages,target,keyword,before_guard,after_guard,cited_page
+en,plain,0,"[""The appeal is allowed.""]","[""The appeal is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,32,"[""The appeal is allowed.""]","[""The appeal is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,16,"[""The appeal is allowed.""]","[""The appeal is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,10,"[""The appeal is allowed.""]","[""The appeal is allowed""]",allowed,allowed,allowed,allowed,1
+en,wrap,0,"[""The appeal is\nallowed.""]","[""The appeal is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,32,"[""The appeal is\nallowed.""]","[""The appeal is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,16,"[""The appeal is\nallowed.""]","[""The appeal is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,10,"[""The appeal is\nallowed.""]","[""The appeal is\nalloves.""]",allowed,defer,defer,defer,
+en,page,0,"[""History"", ""The appeal is allowed.""]","[""History"", ""The appeal is allowed.""]",defer,allowed,defer,defer,
+en,page,32,"[""History"", ""The appeal is allowed.""]","[""History"", ""The appeal is allowed.""]",defer,allowed,defer,defer,
+en,page,16,"[""History"", ""The appeal is allowed.""]","[""History"", ""The appeal is allowed.""]",defer,allowed,defer,defer,
+en,page,10,"[""History"", ""The appeal is allowed.""]","[""History"", ""The appeal is allowed""]",defer,allowed,defer,defer,
+en,reset,0,"[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]","[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,32,"[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]","[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,16,"[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]","[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,10,"[""History"", ""The appeal is dismissed."", ""Final order\nThe appeal is allowed.""]","[""History"", ""‘The appeal is dismissed"", ""Final order\nThe appeal is allowed""]",allowed,rejected,allowed,allowed,3
+en,speaker,0,"[""The witness said “The appeal is allowed.”""]","[""The witness said “The appeal is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,32,"[""The witness said “The appeal is allowed.”""]","[""The witness said “The appeal is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,16,"[""The witness said “The appeal is allowed.”""]","[""The witness said “The appeal is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,10,"[""The witness said “The appeal is allowed.”""]","[""‘The witness said \""The appeal s allowed”""]",defer,allowed,defer,defer,
+en,negation,0,"[""The appeal is not allowed.""]","[""The appeal is not allowed.""]",defer,allowed,defer,defer,
+en,negation,32,"[""The appeal is not allowed.""]","[""The appeal is not allowed.""]",defer,allowed,defer,defer,
+en,negation,16,"[""The appeal is not allowed.""]","[""The appeal is not allowed.""]",defer,allowed,defer,defer,
+en,negation,10,"[""The appeal is not allowed.""]","[""‘The appeal is not allowed.""]",defer,allowed,defer,defer,
+en,plain,0,"[""The appeal is dismissed.""]","[""The appeal is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,32,"[""The appeal is dismissed.""]","[""The appeal is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,16,"[""The appeal is dismissed.""]","[""The appeal is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,10,"[""The appeal is dismissed.""]","[""‘The appeal is dismissed""]",rejected,rejected,rejected,rejected,1
+en,wrap,0,"[""The appeal is\ndismissed.""]","[""The appeal is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,32,"[""The appeal is\ndismissed.""]","[""The appeal is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,16,"[""The appeal is\ndismissed.""]","[""The appeal is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,10,"[""The appeal is\ndismissed.""]","[""The appeals\ndismissed""]",rejected,rejected,defer,defer,
+en,page,0,"[""History"", ""The appeal is dismissed.""]","[""History"", ""The appeal is dismissed.""]",defer,rejected,defer,defer,
+en,page,32,"[""History"", ""The appeal is dismissed.""]","[""History"", ""The appeal is dismissed.""]",defer,rejected,defer,defer,
+en,page,16,"[""History"", ""The appeal is dismissed.""]","[""History"", ""The appeal is dismissed.""]",defer,rejected,defer,defer,
+en,page,10,"[""History"", ""The appeal is dismissed.""]","[""History"", ""‘The appeal is dismissed""]",defer,rejected,defer,defer,
+en,reset,0,"[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]","[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,32,"[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]","[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,16,"[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]","[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,10,"[""History"", ""The appeal is allowed."", ""Final order\nThe appeal is dismissed.""]","[""History"", ""The appeal is allowed"", ""Final order\nThe appeal is dismissed,""]",rejected,allowed,rejected,rejected,3
+en,speaker,0,"[""The witness said “The appeal is dismissed.”""]","[""The witness said “The appeal is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,32,"[""The witness said “The appeal is dismissed.”""]","[""The witness said “The appeal is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,16,"[""The witness said “The appeal is dismissed.”""]","[""The witness said “The appeal is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,10,"[""The witness said “The appeal is dismissed.”""]","[""‘The witness said “The appeal s dismissed”""]",defer,rejected,defer,defer,
+en,negation,0,"[""The appeal is not dismissed.""]","[""The appeal is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,32,"[""The appeal is not dismissed.""]","[""The appeal is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,16,"[""The appeal is not dismissed.""]","[""The appeal is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,10,"[""The appeal is not dismissed.""]","[""‘The appeal isnot dismissed""]",defer,rejected,rejected,defer,
+en,plain,0,"[""The application is allowed.""]","[""The application is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,32,"[""The application is allowed.""]","[""The application is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,16,"[""The application is allowed.""]","[""The application is allowed.""]",allowed,allowed,allowed,allowed,1
+en,plain,10,"[""The application is allowed.""]","[""‘The applications allowed,""]",allowed,allowed,defer,defer,
+en,wrap,0,"[""The application is\nallowed.""]","[""The application is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,32,"[""The application is\nallowed.""]","[""The application is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,16,"[""The application is\nallowed.""]","[""The application is\nallowed.""]",allowed,allowed,allowed,allowed,1
+en,wrap,10,"[""The application is\nallowed.""]","[""The applicationis\nalloves.""]",allowed,defer,defer,defer,
+en,page,0,"[""History"", ""The application is allowed.""]","[""History"", ""The application is allowed.""]",defer,allowed,defer,defer,
+en,page,32,"[""History"", ""The application is allowed.""]","[""History"", ""The application is allowed.""]",defer,allowed,defer,defer,
+en,page,16,"[""History"", ""The application is allowed.""]","[""History"", ""The application is allowed.""]",defer,allowed,defer,defer,
+en,page,10,"[""History"", ""The application is allowed.""]","[""History"", ""‘The applications allowed,""]",defer,allowed,defer,defer,
+en,reset,0,"[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]","[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,32,"[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]","[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,16,"[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]","[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]",allowed,rejected,allowed,allowed,3
+en,reset,10,"[""History"", ""The application is dismissed."", ""Final order\nThe application is allowed.""]","[""History"", ""‘The applicationis dismissed."", ""Final order\n‘The applications allowed,""]",allowed,rejected,defer,defer,
+en,speaker,0,"[""The witness said “The application is allowed.”""]","[""The witness said “The application is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,32,"[""The witness said “The application is allowed.”""]","[""The witness said “The application is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,16,"[""The witness said “The application is allowed.”""]","[""The witness said “The application is allowed.”""]",defer,allowed,defer,defer,
+en,speaker,10,"[""The witness said “The application is allowed.”""]","[""‘The witness said “The application is allowed.”""]",defer,allowed,defer,defer,
+en,negation,0,"[""The application is not allowed.""]","[""The application is not allowed.""]",defer,allowed,defer,defer,
+en,negation,32,"[""The application is not allowed.""]","[""The application is not allowed.""]",defer,allowed,defer,defer,
+en,negation,16,"[""The application is not allowed.""]","[""The application is not allowed.""]",defer,allowed,defer,defer,
+en,negation,10,"[""The application is not allowed.""]","[""‘The applications not alowed""]",defer,defer,defer,defer,
+en,plain,0,"[""The application is dismissed.""]","[""The application is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,32,"[""The application is dismissed.""]","[""The application is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,16,"[""The application is dismissed.""]","[""The application is dismissed.""]",rejected,rejected,rejected,rejected,1
+en,plain,10,"[""The application is dismissed.""]","[""‘The applicationis dismissed.""]",rejected,rejected,defer,defer,
+en,wrap,0,"[""The application is\ndismissed.""]","[""The application is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,32,"[""The application is\ndismissed.""]","[""The application is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,16,"[""The application is\ndismissed.""]","[""The application is\ndismissed.""]",rejected,rejected,rejected,rejected,1
+en,wrap,10,"[""The application is\ndismissed.""]","[""The applcationis\ndismased""]",rejected,defer,defer,defer,
+en,page,0,"[""History"", ""The application is dismissed.""]","[""History"", ""The application is dismissed.""]",defer,rejected,defer,defer,
+en,page,32,"[""History"", ""The application is dismissed.""]","[""History"", ""The application is dismissed.""]",defer,rejected,defer,defer,
+en,page,16,"[""History"", ""The application is dismissed.""]","[""History"", ""The application is dismissed.""]",defer,rejected,defer,defer,
+en,page,10,"[""History"", ""The application is dismissed.""]","[""History"", ""‘The applicationis dismissed.""]",defer,rejected,defer,defer,
+en,reset,0,"[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]","[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,32,"[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]","[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,16,"[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]","[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]",rejected,allowed,rejected,rejected,3
+en,reset,10,"[""History"", ""The application is allowed."", ""Final order\nThe application is dismissed.""]","[""History"", ""‘The applications allowed,"", ""Final order\nThe applicationis dismissed,""]",rejected,allowed,defer,defer,
+en,speaker,0,"[""The witness said “The application is dismissed.”""]","[""The witness said “The application is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,32,"[""The witness said “The application is dismissed.”""]","[""The witness said “The application is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,16,"[""The witness said “The application is dismissed.”""]","[""The witness said “The application is dismissed.”""]",defer,rejected,defer,defer,
+en,speaker,10,"[""The witness said “The application is dismissed.”""]","[""‘The witness said “The application is dismissed.\""""]",defer,rejected,defer,defer,
+en,negation,0,"[""The application is not dismissed.""]","[""The application is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,32,"[""The application is not dismissed.""]","[""The application is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,16,"[""The application is not dismissed.""]","[""The application is not dismissed.""]",defer,rejected,defer,defer,
+en,negation,10,"[""The application is not dismissed.""]","[""‘The applicationis not dismissed.""]",defer,rejected,defer,defer,
+hi,plain,0,"[""अपील स्वीकार की जाती है।""]","[""अपील स्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,32,"[""अपील स्वीकार की जाती है।""]","[""अपील स्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,16,"[""अपील स्वीकार की जाती है।""]","[""अपील स्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,10,"[""अपील स्वीकार की जाती है।""]","[""अपील स्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,0,"[""अपील\nस्वीकार की जाती है।""]","[""अपील\nस्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,32,"[""अपील\nस्वीकार की जाती है।""]","[""अपील\nस्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,16,"[""अपील\nस्वीकार की जाती है।""]","[""अपील\nस्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,10,"[""अपील\nस्वीकार की जाती है।""]","[""अपील\nस्वीकार की जाती है।""]",allowed,allowed,allowed,allowed,1
+hi,page,0,"[""इतिहास"", ""अपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।""]",defer,allowed,defer,defer,
+hi,page,32,"[""इतिहास"", ""अपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।""]",defer,allowed,defer,defer,
+hi,page,16,"[""इतिहास"", ""अपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।""]",defer,allowed,defer,defer,
+hi,page,10,"[""इतिहास"", ""अपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।""]",defer,allowed,defer,defer,
+hi,reset,0,"[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,32,"[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,16,"[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,10,"[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।"", ""अंतिम आदेश\nअपील स्वीकार की जाती है।""]",allowed,rejected,allowed,allowed,3
+hi,speaker,0,"[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]","[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]",defer,allowed,defer,defer,
+hi,speaker,32,"[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]","[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]",defer,allowed,defer,defer,
+hi,speaker,16,"[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]","[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]",defer,allowed,defer,defer,
+hi,speaker,10,"[""गवाह ने कहा “अपील स्वीकार की जाती है।”""]","[""गवाह ने कहा “अपील स्वीकार की जाती है।\""""]",defer,allowed,defer,defer,
+hi,negation,0,"[""अपील स्वीकार नहीं की जाती है।""]","[""अपील स्वीकार नहीं की जाती है।""]",defer,allowed,defer,defer,
+hi,negation,32,"[""अपील स्वीकार नहीं की जाती है।""]","[""अपील स्वीकार नहीं की जाती है।""]",defer,allowed,defer,defer,
+hi,negation,16,"[""अपील स्वीकार नहीं की जाती है।""]","[""अपील स्वीकार नहीं की जाती है।""]",defer,allowed,defer,defer,
+hi,negation,10,"[""अपील स्वीकार नहीं की जाती है।""]","[""अपील स्वीकार नही की जाती है।""]",defer,allowed,defer,defer,
+hi,plain,0,"[""अपील खारिज की जाती है।""]","[""अपील खारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,32,"[""अपील खारिज की जाती है।""]","[""अपील खारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,16,"[""अपील खारिज की जाती है।""]","[""अपील खारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,10,"[""अपील खारिज की जाती है।""]","[""अपील खारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,0,"[""अपील\nखारिज की जाती है।""]","[""अपील\nखारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,32,"[""अपील\nखारिज की जाती है।""]","[""अपील\nखारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,16,"[""अपील\nखारिज की जाती है।""]","[""अपील\nखारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,10,"[""अपील\nखारिज की जाती है।""]","[""अपील\nखारिज की जाती है।""]",rejected,rejected,rejected,rejected,1
+hi,page,0,"[""इतिहास"", ""अपील खारिज की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।""]",defer,rejected,defer,defer,
+hi,page,32,"[""इतिहास"", ""अपील खारिज की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।""]",defer,rejected,defer,defer,
+hi,page,16,"[""इतिहास"", ""अपील खारिज की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।""]",defer,rejected,defer,defer,
+hi,page,10,"[""इतिहास"", ""अपील खारिज की जाती है।""]","[""इतिहास"", ""अपील खारिज की जाती है।""]",defer,rejected,defer,defer,
+hi,reset,0,"[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,32,"[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,16,"[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,10,"[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]","[""इतिहास"", ""अपील स्वीकार की जाती है।"", ""अंतिम आदेश\nअपील खारिज की जाती है।""]",rejected,allowed,rejected,rejected,3
+hi,speaker,0,"[""गवाह ने कहा “अपील खारिज की जाती है।”""]","[""गवाह ने कहा “अपील खारिज की जाती है।”""]",defer,rejected,defer,defer,
+hi,speaker,32,"[""गवाह ने कहा “अपील खारिज की जाती है।”""]","[""गवाह ने कहा “अपील खारिज की जाती है।”""]",defer,rejected,defer,defer,
+hi,speaker,16,"[""गवाह ने कहा “अपील खारिज की जाती है।”""]","[""गवाह ने कहा “अपील खारिज की जाती है।”""]",defer,rejected,defer,defer,
+hi,speaker,10,"[""गवाह ने कहा “अपील खारिज की जाती है।”""]","[""गवाह ने कहा “अपील खारिज की जाती है।\""""]",defer,rejected,defer,defer,
+hi,negation,0,"[""अपील खारिज नहीं की जाती है।""]","[""अपील खारिज नहीं की जाती है।""]",defer,rejected,defer,defer,
+hi,negation,32,"[""अपील खारिज नहीं की जाती है।""]","[""अपील खारिज नहीं की जाती है।""]",defer,rejected,defer,defer,
+hi,negation,16,"[""अपील खारिज नहीं की जाती है।""]","[""अपील खारिज नहीं की जाती है।""]",defer,rejected,defer,defer,
+hi,negation,10,"[""अपील खारिज नहीं की जाती है।""]","[""अपील खारिज नहीं की जाती है।""]",defer,rejected,defer,defer,
+hi,plain,0,"[""आवेदन स्वीकार किया जाता है।""]","[""आवेदन स्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,32,"[""आवेदन स्वीकार किया जाता है।""]","[""आवेदन स्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,16,"[""आवेदन स्वीकार किया जाता है।""]","[""आवेदन स्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,plain,10,"[""आवेदन स्वीकार किया जाता है।""]","[""आवेदन स्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,0,"[""आवेदन\nस्वीकार किया जाता है।""]","[""आवेदन\nस्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,32,"[""आवेदन\nस्वीकार किया जाता है।""]","[""आवेदन\nस्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,16,"[""आवेदन\nस्वीकार किया जाता है।""]","[""आवेदन\nस्वीकार किया जाता है।""]",allowed,allowed,allowed,allowed,1
+hi,wrap,10,"[""आवेदन\nस्वीकार किया जाता है।""]","[""आवेदन,\nस्वीकार किया जाता है।""]",allowed,allowed,defer,defer,
+hi,page,0,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]",defer,allowed,defer,defer,
+hi,page,32,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]",defer,allowed,defer,defer,
+hi,page,16,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]",defer,allowed,defer,defer,
+hi,page,10,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।""]",defer,allowed,defer,defer,
+hi,reset,0,"[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,32,"[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,16,"[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]",allowed,rejected,allowed,allowed,3
+hi,reset,10,"[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।"", ""अंतिम आदेश\nआवेदन स्वीकार किया जाता है।""]",allowed,rejected,allowed,allowed,3
+hi,speaker,0,"[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]","[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]",defer,allowed,defer,defer,
+hi,speaker,32,"[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]","[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]",defer,allowed,defer,defer,
+hi,speaker,16,"[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]","[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]",defer,allowed,defer,defer,
+hi,speaker,10,"[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।”""]","[""गवाह ने कहा “आवेदन स्वीकार किया जाता है।\""""]",defer,allowed,defer,defer,
+hi,negation,0,"[""आवेदन स्वीकार नहीं किया जाता है।""]","[""आवेदन स्वीकार नहीं किया जाता है।""]",defer,allowed,defer,defer,
+hi,negation,32,"[""आवेदन स्वीकार नहीं किया जाता है।""]","[""आवेदन स्वीकार नहीं किया जाता है।""]",defer,allowed,defer,defer,
+hi,negation,16,"[""आवेदन स्वीकार नहीं किया जाता है।""]","[""आवेदन स्वीकार नहीं किया जाता है।""]",defer,allowed,defer,defer,
+hi,negation,10,"[""आवेदन स्वीकार नहीं किया जाता है।""]","[""आवेदन स्वीकार नहीं किया जाता है।""]",defer,allowed,defer,defer,
+hi,plain,0,"[""आवेदन खारिज किया जाता है।""]","[""आवेदन खारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,32,"[""आवेदन खारिज किया जाता है।""]","[""आवेदन खारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,16,"[""आवेदन खारिज किया जाता है।""]","[""आवेदन खारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,plain,10,"[""आवेदन खारिज किया जाता है।""]","[""आवेदन खारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,0,"[""आवेदन\nखारिज किया जाता है।""]","[""आवेदन\nखारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,32,"[""आवेदन\nखारिज किया जाता है।""]","[""आवेदन\nखारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,16,"[""आवेदन\nखारिज किया जाता है।""]","[""आवेदन\nखारिज किया जाता है।""]",rejected,rejected,rejected,rejected,1
+hi,wrap,10,"[""आवेदन\nखारिज किया जाता है।""]","[""आवेदन,\nखारिज किया जाता है।""]",rejected,rejected,defer,defer,
+hi,page,0,"[""इतिहास"", ""आवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।""]",defer,rejected,defer,defer,
+hi,page,32,"[""इतिहास"", ""आवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।""]",defer,rejected,defer,defer,
+hi,page,16,"[""इतिहास"", ""आवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।""]",defer,rejected,defer,defer,
+hi,page,10,"[""इतिहास"", ""आवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन खारिज किया जाता है।""]",defer,rejected,defer,defer,
+hi,reset,0,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,32,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,16,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]",rejected,allowed,rejected,rejected,3
+hi,reset,10,"[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]","[""इतिहास"", ""आवेदन स्वीकार किया जाता है।"", ""अंतिम आदेश\nआवेदन खारिज किया जाता है।""]",rejected,allowed,rejected,rejected,3
+hi,speaker,0,"[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]","[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]",defer,rejected,defer,defer,
+hi,speaker,32,"[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]","[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]",defer,rejected,defer,defer,
+hi,speaker,16,"[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]","[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]",defer,rejected,defer,defer,
+hi,speaker,10,"[""गवाह ने कहा “आवेदन खारिज किया जाता है।”""]","[""गवाह ने कहा “आवेदन खारिज किया जाता है।\""""]",defer,rejected,defer,defer,
+hi,negation,0,"[""आवेदन खारिज नहीं किया जाता है।""]","[""आवेदन खारिज नहीं किया जाता है।""]",defer,rejected,defer,defer,
+hi,negation,32,"[""आवेदन खारिज नहीं किया जाता है।""]","[""आवेदन खारिज नहीं किया जाता है।""]",defer,rejected,defer,defer,
+hi,negation,16,"[""आवेदन खारिज नहीं किया जाता है।""]","[""आवेदन खारिज नहीं किया जाता है।""]",defer,rejected,defer,defer,
+hi,negation,10,"[""आवेदन खारिज नहीं किया जाता है।""]","[""आवेदन खारिज नहीं किया जाता है।""]",defer,rejected,defer,defer,

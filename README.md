@@ -21,7 +21,7 @@ identify the operative sentence and defer uncertain cases to a reviewer.
 
 [Development results](docs/system_report.md) · [Reproduction steps](docs/eval.md) · [Limitations](docs/known-limitations.md)
 
-**[Follow-up study](docs/status-followup.md) · [MSc project report](docs/msc-project-report-2026-12-28.md)**
+**[Paired OCR experiment](docs/paired-ocr.md) · [Follow-up study](docs/status-followup.md) · [MSc project report](docs/msc-project-report-2026-12-28.md)**
 
 A historical dismissal used to become a current decision when the sentence moved
 to the next page. The revised matcher preserves section context. It passes all

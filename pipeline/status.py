@@ -11,6 +11,7 @@ MUTATION = re.compile(r"दा[खख़]़?िल[\s\-–—‐]*[खख़]़?ा�
 NON_DECISION = re.compile(
     r"\b(?:history|previous(?:ly)?|prior|earlier|lower court|trial court|impugned|precedent|"
     r"prayer|request(?:s|ed)?|sought|seeks?|argu(?:es|ed)|submit(?:s|ted)|prays?|"
+    r"(?:is|are|was|were|has|have|had|do|does|did|will|can|could|would|should)not|"
     r"if|may|might|could|should|would|shall|not|never|no|without|interim|objection|"
     r"in part|according to|recalled|witness|testified|said|stated|reported|claimed|permission|leave to|bail|partly|partially|set aside|costs|counsel|time is|cross-examination)\b|n['’]t\b|"
     r"के अनुसार|गवाह|साक्षी|अधिवक्ता|कहा|बताया|पूर्व|अवर न्यायालय|निचली अदालत|प्रार्थना है|अनुरोध|यदि|नहीं|नही|\sन किया|\sन की|"

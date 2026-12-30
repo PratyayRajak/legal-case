@@ -44,6 +44,13 @@ class FollowupTests(unittest.TestCase):
             self.assertEqual((field["value"], field["page"]), ("allowed", 4))
             self.assertIn(field["snippet"], decision)
 
+    def test_fused_negation(self) -> None:
+        for text in ("‘The appeal isnot dismissed", "The application wasnot granted.",
+                     "The claim cannot be allowed."):
+            self.assertFalse(extract_status({1: text})["current_status"]["found"])
+        self.assertEqual(extract_status({1: "The appeal is dismissed."})["current_status"]["value"],
+                         "rejected")
+
     def test_scope(self) -> None:
         for line in ["The appeal is not dismissed with costs.", "Costs application is dismissed.",
                      "The witness said:\nThe appeal is allowed.", "The appeal is\n\nallowed."]:
